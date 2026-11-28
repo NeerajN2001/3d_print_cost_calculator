@@ -16,36 +16,38 @@
 <!-- FILE UPLOAD -->
 <div>
 <label class="font-semibold">Upload G-code File</label>
-<input type="file" id="gcodeFile" accept=".gcode,.txt"
+<input type="file" id="gcodeFile" title="Upload Bambu Studio or legacy G-code or TXT metadata." aria-label="Upload Bambu Studio or legacy G-code or TXT metadata." accept=".gcode,.txt"
 class="border p-2 w-full rounded mt-1">
 </div>
 
+<p id="importStatus" role="status" class="text-sm text-slate-600">Manual entry or upload a G-code file.</p>
 <!-- AUTO DATA -->
 <div class="grid grid-cols-5 gap-4 bg-slate-50 p-4 rounded">
 
-<input id="fileName" readonly placeholder="File Name" class="border p-2 rounded bg-gray-100">
-<input id="printerModel" readonly placeholder="Printer Model" class="border p-2 rounded bg-gray-100">
-<input id="nozzle" readonly placeholder="Nozzle" class="border p-2 rounded bg-gray-100">
-<input id="material" readonly placeholder="Material" class="border p-2 rounded bg-gray-100">
-<input id="weight" readonly placeholder="Weight (g)" class="border p-2 rounded bg-gray-100">
+<input id="fileName" title="Part name shown on invoice." aria-label="Part name shown on invoice." placeholder="File Name" class="border p-2 rounded bg-white">
+<input id="printerModel" title="Printer model; edit or enter manually." aria-label="Printer model; edit or enter manually." placeholder="Printer Model" class="border p-2 rounded bg-white">
+<input id="nozzle" title="Nozzle diameter in mm." aria-label="Nozzle diameter in mm." placeholder="Nozzle" class="border p-2 rounded bg-white">
+<input id="material" title="Filament type; custom materials allowed." aria-label="Filament type; custom materials allowed." placeholder="Material" class="border p-2 rounded bg-white">
+<input id="weight" title="Total filament consumed in grams." aria-label="Total filament consumed in grams." placeholder="Weight (g)" class="border p-2 rounded bg-white">
 
 </div>
 
 <div class="bg-slate-50 p-4 rounded">
-<input id="printHours" readonly placeholder="Print Time (hrs)" class="border p-2 rounded bg-gray-100 w-full">
+<input id="printHours" title="Total estimated duration in decimal hours." aria-label="Total estimated duration in decimal hours." placeholder="Print Time (hrs)" class="border p-2 rounded bg-white w-full">
 </div>
 
 <!-- COST INPUTS -->
 <div class="grid grid-cols-3 gap-4">
-<input id="machineRate" type="number" value="10" placeholder="Machine ₹ / hr" class="border p-2 rounded">
-<input id="electricityRate" type="number" value="7" placeholder="Electricity ₹ / hr" class="border p-2 rounded">
-<input id="labourRate" type="number" value="10" placeholder="Labour ₹ / hr" class="border p-2 rounded">
-<input id="failurePercent" type="number" value="3" placeholder="Failure %" class="border p-2 rounded">
-<input id="profitPercent" type="number" value="5" placeholder="Profit %" class="border p-2 rounded">
+<input id="materialRate" title="Filament price in INR per kg; for mixed materials use weighted average." aria-label="Filament price in INR per kg; for mixed materials use weighted average." type="number" min="0" step="any" placeholder="Material ₹ / kg" class="border p-2 rounded">
+<input id="machineRate" title="Machine usage cost in INR per printing hour." aria-label="Machine usage cost in INR per printing hour." type="number" min="0" step="any" placeholder="Machine ₹ / hr" class="border p-2 rounded">
+<input id="electricityRate" title="Electricity cost in INR per printing hour, not per kWh." aria-label="Electricity cost in INR per printing hour, not per kWh." type="number" min="0" step="any" placeholder="Electricity ₹ / hr" class="border p-2 rounded">
+<input id="labourRate" title="Labour cost in INR per printing hour (original formula)." aria-label="Labour cost in INR per printing hour (original formula)." type="number" min="0" step="any" placeholder="Labour ₹ / hr" class="border p-2 rounded">
+<input id="failurePercent" title="Percentage added to base cost for failures." aria-label="Percentage added to base cost for failures." type="number" min="0" step="any" value="3" placeholder="Failure %" class="border p-2 rounded">
+<input id="profitPercent" title="Markup percentage applied after failure allowance." aria-label="Markup percentage applied after failure allowance." type="number" min="0" step="any" value="5" placeholder="Profit %" class="border p-2 rounded">
 </div>
 
 <div class="flex gap-4">
-<button onclick="addPart()" class="bg-blue-600 text-white px-6 py-2 rounded">
+<button id="addButton" onclick="addPart()" class="bg-blue-600 text-white px-6 py-2 rounded">
 Add Part
 </button>
 </div>
@@ -74,8 +76,12 @@ Grand Total: ₹ <span id="grandTotal">0.00</span>
 <hr>
 
 <div class="grid grid-cols-2 gap-4">
-<input id="invoiceDate" type="date" class="border p-2 rounded">
-<input id="signatureInput" type="file" accept="image/*" class="border p-2 rounded">
+<input id="companyName" title="Business name printed on invoice." aria-label="Business name printed on invoice." value="Your Company Name" class="border p-2 rounded">
+<input id="companyAddress" title="Business address." aria-label="Business address." value="City, State" class="border p-2 rounded">
+<input id="companyContact" title="Business email or phone." aria-label="Business email or phone." value="email@example.com" class="border p-2 rounded">
+<input id="invoiceNumberInput" title="Custom invoice number; blank generates one." aria-label="Custom invoice number; blank generates one." placeholder="Invoice number (optional)" class="border p-2 rounded">
+<input id="invoiceDate" title="Invoice issue date." aria-label="Invoice issue date." type="date" class="border p-2 rounded">
+<input id="signatureInput" title="Optional signature image." aria-label="Optional signature image." type="file" accept="image/*" class="border p-2 rounded">
 </div>
 
 <button onclick="generateInvoice()" class="bg-green-600 text-white px-6 py-2 rounded">
@@ -87,57 +93,53 @@ Generate Invoice
 <script>
 
 /* DATABASES */
-const MATERIAL_DB = { PLA:800, PETG:2500, ABS:1100, TPU:2900 };
+const MATERIAL_DB = { PLA:1200, PETG:2500, ABS:1800, TPU:2900 };
 const PRINTER_DB = {
-"Anycubic Kobra 2 Neo":10,
+"Anycubic Kobra 2 Neo":25,
 "Bambu Lab X1C":60,
 "Ender 3":20
 };
 
 let invoiceParts = [];
+let editIndex=null;
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function editPart(i){editIndex=i; const p=invoiceParts[i]; for(const [id,v] of Object.entries({fileName:p.file,printerModel:p.printer,nozzle:p.nozzle,material:p.material,weight:p.weight,printHours:p.hours,...p.rates}))document.getElementById(id).value=v; document.getElementById("addButton").textContent="Update Part"; window.scrollTo(0,0);}
 let grandTotal = 0;
 
-/* FILE PARSER */
-document.getElementById("gcodeFile").addEventListener("change", function(e){
-    const file = e.target.files[0];
-    if(!file) return;
-
-    fileName.value = file.name.replace(/\.[^/.]+$/, "");
-
-    const reader = new FileReader();
-    reader.onload = function(event){
-        const text = event.target.result;
-
-        // FIXED regexes
-        const filamentMatch = text.match(/filament used \[g\]\s*=\s*([\d.]+)/i);
-        const timeMatch = text.match(/estimated printing time.*?=\s*([\dhms\s]+)/i);
-        const materialMatch = text.match(/"material_type"\s*:\s*"(.*?)"/i);
-        const printerMatch = text.match(/printer_model\s*=\s*(.*)/i);
-        const nozzleMatch = text.match(/nozzle_diameter\s*=\s*([\d.]+)/i);
-
-        if(filamentMatch) weight.value = parseFloat(filamentMatch[1]).toFixed(2);
-        if(timeMatch) printHours.value = convertToHours(timeMatch[1]).toFixed(2);
-        if(materialMatch) material.value = materialMatch[1];
-        if(printerMatch){
-            const model = printerMatch[1].trim();
-            printerModel.value = model;
-            if(PRINTER_DB[model]) machineRate.value = PRINTER_DB[model];
-        }
-        if(nozzleMatch) nozzle.value = nozzleMatch[1];
-    };
-    reader.readAsText(file);
-});
-function convertToHours(str){
-let h=0;
-const H=str.match(/(\d+)\s*h/);
-const M=str.match(/(\d+)\s*m/);
-const S=str.match(/(\d+)\s*s/);
-if(H) h+=parseInt(H[1]);
-if(M) h+=parseInt(M[1])/60;
-if(S) h+=parseInt(S[1])/3600;
-return h;
+/* FILE PARSER: Bambu Studio and legacy metadata */
+function parseGcode(text){
+ const get = (key) => text.match(new RegExp('^\\s*;?\\s*'+key+'\\s*=\\s*([^\\r\\n]+)','im'))?.[1].trim();
+ const weights = get('filament used \\[g\\]');
+ const types = (get('filament_type') || text.match(/"material_type"\s*:\s*"([^"]+)"/i)?.[1] || '').split(/[;,]/).map(x=>x.trim().replace(/^"|"$/g,''));
+ const grams = weights ? weights.split(',').map(x=>Number(x.trim())) : [];
+ const valid = grams.length && grams.every(x=>Number.isFinite(x)&&x>=0);
+ const active = valid ? types.filter((x,i)=>grams[i]>0) : types;
+ const mat = [...new Set(active.filter(Boolean))].join(' + ');
+ const time = text.match(/total estimated time\s*:\s*([^;\r\n]+)/i)?.[1] || get('print_time') || get('estimated printing time \\(normal mode\\)');
+ return {printerModel:get('printer_model')||'',nozzle:get('nozzle_diameter')||'',material:mat,weight:valid?grams.reduce((a,b)=>a+b,0):parseFloat(get('used_filament')),printHours:convertToHours(time||'')};
 }
-
+function convertToHours(str){
+ if(/^\s*\d+(\.\d+)?\s*$/.test(str)) return Number(str);
+ let h=0, found=false;
+ for(const m of str.matchAll(/(\d+(?:\.\d+)?)\s*([dhms])/gi)){h+=Number(m[1])*({d:24,h:1,m:1/60,s:1/3600}[m[2].toLowerCase()]);found=true;}
+ return found?h:NaN;
+}
+let importToken=0;
+gcodeFile.addEventListener('change', async e=>{
+ const file=e.target.files[0], token=++importToken;if(!file)return;
+ for(const id of ['printerModel','nozzle','material','weight','printHours','materialRate','machineRate']) document.getElementById(id).value='';
+ fileName.value=file.name.replace(/\.[^.]+$/,'');
+ try{
+ const result=parseGcode(await file.text());if(token!==importToken)return;
+ for(const [id,v] of Object.entries(result)) document.getElementById(id).value=typeof v==='number'?(Number.isFinite(v)?String(Number(v.toFixed(8))):''):v;
+ materialRate.value=MATERIAL_DB[material.value]??'';
+ machineRate.value=PRINTER_DB[printerModel.value]??'';
+ const missing=Object.keys(result).filter(id=>!document.getElementById(id).value);
+ importStatus.textContent='Imported '+file.name+'. '+(missing.length?'Enter missing fields: '+missing.join(', '):'Review extracted values.')+(material.value.includes(' + ')?' Mixed materials: enter weighted average ₹/kg.':'')+(!machineRate.value?' Enter machine rate manually.':'');
+ }catch(err){if(token===importToken)importStatus.textContent='Could not read file. Enter values manually.';}
+});
+material.addEventListener('change',()=>{materialRate.value=MATERIAL_DB[material.value.trim()]??'';});
+printerModel.addEventListener('change',()=>{machineRate.value=PRINTER_DB[printerModel.value.trim()]??'';});
 /* ADD PART */
 function addPart(){
 
@@ -145,16 +147,17 @@ const mat=material.value;
 const weightG=parseFloat(weight.value);
 const hours=parseFloat(printHours.value);
 
-if(!mat||!weightG||!hours){alert("Upload G-code first");return;}
-if(!MATERIAL_DB[mat]){alert("Material missing in DB");return;}
+if(!fileName.value.trim()||!mat.trim()||!(weightG>0)||!(hours>0)){alert("Enter part name, material, positive weight and print time.");return;}
+if(materialRate.value==="" || machineRate.value===""){alert("Enter material and machine rates (zero is allowed).");return;}
+if([materialRate,machineRate,electricityRate,labourRate,failurePercent,profitPercent].some(el=>!Number.isFinite(Number(el.value))||Number(el.value)<0)){alert("Rates and margins must be non-negative numbers.");return;}
 
-const machine=parseFloat(machineRate.value||10);
-const electricity=parseFloat(electricityRate.value||7);
-const labour=parseFloat(labourRate.value||10);
-const failure=parseFloat(failurePercent.value||3);
-const profit=parseFloat(profitPercent.value||5);
+const machine=parseFloat(machineRate.value||0);
+const electricity=parseFloat(electricityRate.value||0);
+const labour=parseFloat(labourRate.value||0);
+const failure=parseFloat(failurePercent.value||0);
+const profit=parseFloat(profitPercent.value||0);
 
-const materialCost=(MATERIAL_DB[mat]/1000)*weightG;
+const materialCost=(Number(materialRate.value)/1000)*weightG;
 const machineCost=machine*hours;
 const electricityCost=electricity*hours;
 const labourCost=labour*hours;
@@ -163,15 +166,17 @@ let subtotal=materialCost+machineCost+electricityCost+labourCost;
 subtotal+=subtotal*(failure/100);
 const total=subtotal*(1+profit/100);
 
-invoiceParts.push({
+const part = {
 file:fileName.value,
 printer:printerModel.value,
 nozzle:nozzle.value,
 material:mat,
 weight:weightG,
 hours:hours,
-total:total
-});
+total:total, rates:{materialRate:materialRate.value,machineRate:machineRate.value,electricityRate:electricityRate.value,labourRate:labourRate.value,failurePercent:failurePercent.value,profitPercent:profitPercent.value}
+};
+if(editIndex===null) invoiceParts.push(part); else invoiceParts[editIndex]=part;
+editIndex=null; document.getElementById("addButton").textContent="Add Part";
 
 grandTotal+=total;
 renderTable();
@@ -188,12 +193,13 @@ function renderTable(){
 
     partsTable.innerHTML += `
     <tr>
-      <td class="border p-2">${p.file}</td>
-      <td class="border p-2">${p.material}</td>
+      <td class="border p-2">${esc(p.file)}</td>
+      <td class="border p-2">${esc(p.material)}</td>
       <td class="border p-2">${p.weight} g</td>
       <td class="border p-2">${p.hours.toFixed(2)}</td>
       <td class="border p-2">₹ ${p.total.toFixed(2)}</td>
       <td class="border p-2 text-center">
+        <button onclick="editPart(${index})" class="bg-blue-600 text-white px-2 py-1 rounded text-sm">Edit</button>
         <button onclick="deletePart(${index})"
           class="bg-red-500 text-white px-2 py-1 rounded text-sm">
           Delete
@@ -208,11 +214,13 @@ function renderTable(){
 function deletePart(index){
   if(confirm("Remove this part from invoice?")){
     invoiceParts.splice(index, 1);
+    if(editIndex===index){editIndex=null;clearFields();addButton.textContent="Add Part";}else if(editIndex!==null&&editIndex>index)editIndex--;
     renderTable();
   }
 }
 
 function clearFields(){
+++importToken; materialRate.value=""; importStatus.textContent="Manual entry or upload a G-code file.";
 document.getElementById("gcodeFile").value="";
 fileName.value="";
 printerModel.value="";
@@ -227,7 +235,7 @@ function generateInvoice(){
 if(invoiceParts.length===0){alert("No parts added");return;}
 
 const date=invoiceDate.value||new Date().toISOString().split('T')[0];
-const invoiceNumber="INV-"+Date.now();
+const invoiceNumber=invoiceNumberInput.value.trim()||"INV-"+Date.now();
 const sigInput=document.getElementById("signatureInput");
 
 if(sigInput.files.length>0){
@@ -241,9 +249,9 @@ saveInvoice(date,invoiceNumber,null);
 
 function saveInvoice(date,number,signature){
 localStorage.setItem("invoiceData",JSON.stringify({
-company:"3D Print",
-address:"Delhi",
-contact:"neerajnarwal2001@gmail.com",
+company:companyName.value,
+address:companyAddress.value,
+contact:companyContact.value,
 invoiceNumber:number,
 date:date,
 signature:signature,
