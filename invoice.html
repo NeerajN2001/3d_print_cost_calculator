@@ -1,49 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Invoice</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Printing Invoice</title>
 <link rel="stylesheet" href="invoice.css">
 </head>
 <body>
-
-<div class="invoice">
-
+<div class="toolbar"><span>Invoice preview <small>· Click company or invoice details to edit</small></span><button onclick="window.print()">Print / Save as PDF</button></div>
+<main class="invoice">
 <header>
-<h1 id="company"></h1>
-<p id="address"></p>
-<p id="contact"></p>
-<h2>INVOICE</h2>
-<p>Invoice No: <span id="invoiceNumber"></span></p>
-<p>Date: <span id="date"></span></p>
+<div class="company"><h1 id="company"></h1><p id="address"></p><p id="contact"></p></div>
+<div class="meta"><h2>INVOICE</h2><dl><dt>Invoice no.</dt><dd id="invoiceNumber"></dd><dt>Date</dt><dd id="date"></dd></dl></div>
 </header>
-
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>Printer</th>
-<th>Nozzle</th>
-<th>Material</th>
-<th>Weight</th>
-<th>Time (hrs)</th>
-<th>Total (₹)</th>
-</tr>
-</thead>
-<tbody id="rows"></tbody>
-</table>
-
-<div class="grand">
-Grand Total: ₹ <span id="grandTotal"></span>
-</div>
-
-<div class="signature">
-<img id="signatureImg">
-</div>
-
-<button onclick="window.print()">Download PDF</button>
-
-</div>
-
-<script src="invoice.js"></script>
-</body>
-</html>
+<section class="items"><h3>3D printing services</h3><table><thead><tr><th>Item / Printer</th><th>Material / Nozzle</th><th class="num">Weight</th><th class="num">Print time</th><th class="num">Amount</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="summary"><span>Grand total <small>INR</small></span><strong id="grandTotal"></strong></div>
+<div class="signature" id="signatureBlock" hidden><img id="signatureImg" alt="Signature"><div>Authorized signature</div></div>
+<footer>Thank you for your business.</footer>
+</main>
+<script src="invoice.js" charset="UTF-8"></script>
+</body></html>
